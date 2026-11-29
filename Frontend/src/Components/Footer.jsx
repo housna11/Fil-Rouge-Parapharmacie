@@ -1,104 +1,183 @@
-import React from "react";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+
+    if (!trimmed || !trimmed.includes("@")) {
+      toast.error("Veuillez entrer une adresse e-mail valide.");
+      return;
+    }
+    setSubmitting(true);
+    setTimeout(() => {
+      setSubmitting(false);
+      toast.success("Merci pour votre inscription à la newsletter ParaPlus !");
+      setEmail("");
+    }, 500);
+  };
+
   return (
-    <footer className="bg-[#1A5788] text-white pt-12">
-      
-      <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
-        
-        <div>
-          <h3 className="font-semibold text-lg mb-4">ParaPlus</h3>
-          <p className="leading-relaxed text-base">
+    <footer className="bg-gradient-to-b from-[#E0F2FE] via-[#BAE6FD]/65 to-[#7DD3FC]/55 text-slate-800 pt-14 border-t border-sky-300/80">
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/ParaPlus.png"
+              alt="ParaPlus"
+              className="h-8 w-auto object-contain"
+            />
+            <h3 className="font-extrabold text-xl tracking-tight text-[#0284C7]">
+              Para<span className="text-[#36A9E1]">Plus</span>
+            </h3>
+          </div>
+          <p className="leading-7 text-[15px] sm:text-base font-medium text-slate-700">
             ParaPlus, votre parapharmacie en ligne de confiance et sécurisée.
             Nous facilitons l’accès à des produits fiables et adaptés à vos
             besoins pour une expérience d’achat fluide et agréable.
           </p>
         </div>
 
-       
-        <div className="ml-20">
-          <h3 className="font-semibold text-lg mb-4">Liens rapides</h3>
-          <ul className="space-y-2 text-base">
+        <div className="lg:ml-8">
+          <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mb-4">
+            Liens rapides
+          </h3>
+          <ul className="space-y-2.5 text-sm font-medium text-slate-700">
             <li>
-              <a href="/accuiel"></a>Accueil
+              <Link to="/" className="hover:text-[#0284C7] transition">
+                Accueil
+              </Link>
             </li>
             <li>
-              <a href="#avantages" className="hover:underline">Nos avantages</a>
+              <a href="/#avantages" className="hover:text-[#0284C7] transition">
+                Nos avantages
+              </a>
             </li>
             <li>
-              <a href="#apropos">A propos</a>
+              <a href="/#apropos" className="hover:text-[#0284C7] transition">
+                À propos
+              </a>
             </li>
             <li>
-              <a href="#nouveaux" className="hover:underline">Nos nouveaux produits</a>
+              <Link to="/catalogues" className="hover:text-[#0284C7] transition">
+                Catalogue
+              </Link>
             </li>
             <li>
-              <a href="#catalogue" className="hover:underline">Catalogues</a>
-            </li>
-          </ul>
-        </div>
-
-        
-        <div>
-          <h3 className="font-semibold text-lg mb-4">Votre compte</h3>
-          <ul className="space-y-2 text-base">
-            <li>
-              <a href="/inscription" className="hover:underline">
-                Créer votre compte
-              </a></li>
-            <li>
-              <a href="/connexion" className="hover:underline">
-                Connexion mon compte
+              <a href="/#faq" className="hover:text-[#0284C7] transition">
+                FAQ
               </a>
             </li>
           </ul>
         </div>
-
-        
-    <div>
-      <h3 className="font-semibold text-lg mb-4">Contact</h3>
-      <ul className="space-y-2 text-sm">
-        <li className="flex items-center gap-2 text-base">
-          <i className="fa-solid fa-location-dot text-xl"></i>
-          Casablanca 42 Bd Abdelmoumen
-        </li>
-
-        <li className="flex items-center gap-2 text-base">
-          <i className="fa-solid fa-phone text-xl"></i>
-          0657375044
-        </li>
-
-        <li className="flex items-center gap-2 text-base">
-          <i class="fa-brands fa-whatsapp text-xl"></i>
-          0606464845
-        </li>
-
-        <li className="flex items-center gap-2 text-base">
-          <i class="fa-solid fa-envelope text-xl"></i>
-          contact@paraplus.com
-        </li>
-      </ul>
-    </div>
-
-      </div>
-
-      
-      {/* <div className="text-center mt-12 px-6">
-        <h3 className="font-semibold text-lg mb-2">Newsletter</h3>
-        <p className="text-sm mb-6">
-          Abonnez-vous à notre newsletter et recevez nos nouveautés, conseils
-          et offres exclusives directement dans votre boite mail.</p>
-        <div className="flex justify-center gap-4 max-w-xl mx-auto">
-          <input
-            type="email"
-            placeholder="Votre email"
-            className="w-full px-4 py-3 rounded-full bg-white text-black outline-none"/>
-          <button className="cursor-pointer bg-blue-400 px-6 py-3 rounded-full font-medium">
-            S'abonner
-          </button>
+        <div>
+          <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mb-4">
+            Votre compte
+          </h3>
+          <ul className="space-y-2.5 text-sm font-medium text-slate-700">
+            <li>
+              <Link
+                to="/inscription"
+                className="hover:text-[#0284C7] transition"
+              >
+                Créer votre compte
+              </Link>
+            </li>
+            <li>
+              <Link to="/connexion" className="hover:text-[#0284C7] transition">
+                Connexion mon compte
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="hover:text-[#0284C7] transition">
+                Contact
+              </Link>
+            </li>
+          </ul>
         </div>
-      </div> */}
-
-      
-      <div className="text-center mt-12 pb-6 text-base">
+        <div>
+          <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mb-4">
+            Contact
+          </h3>
+          <ul className="space-y-3 text-sm font-medium text-slate-800">
+            <li className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] shadow-2xs flex items-center justify-center shrink-0">
+                <i className="fa-solid fa-location-dot text-sm"></i>
+              </span>
+              <span>Casablanca, 42 Bd Abdelmoumen</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] shadow-2xs flex items-center justify-center shrink-0">
+                <i className="fa-solid fa-phone text-sm"></i>
+              </span>
+              <a
+                href="tel:0657375236"
+                className="hover:text-[#0284C7] transition"
+              >
+                0657375236
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] shadow-2xs flex items-center justify-center shrink-0">
+                <i className="fa-brands fa-whatsapp text-base"></i>
+              </span>
+              <a
+                href="https://wa.me/212606460945"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#0284C7] transition"
+              >
+                0606460945
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] shadow-2xs flex items-center justify-center shrink-0">
+                <i className="fa-solid fa-envelope text-sm"></i>
+              </span>
+              <a
+                href="mailto:contact@paraplus.com"
+                className="hover:text-[#0284C7] transition"
+              >
+                contact@paraplus.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="max-w-3xl mx-auto text-center mt-12 px-6">
+        <div className="rounded-2xl bg-white/95 border border-sky-200 p-6 sm:p-8 shadow-xs">
+          <h3 className="font-bold text-lg mb-1.5 text-slate-900">
+            Newsletter
+          </h3>
+          <p className="text-sm text-slate-600 mb-5">
+            Abonnez-vous à notre newsletter et recevez nos nouveautés, conseils
+            et offres exclusives directement dans votre boîte mail.
+          </p>
+          <form
+            onSubmit={handleSubscribe}
+            className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto"
+          >
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Votre email"
+              className="w-full px-4 py-3 rounded-full bg-sky-50/80 border border-sky-200 text-slate-900 placeholder:text-slate-400 text-sm outline-none focus:bg-white focus:border-[#0284C7] transition"
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full sm:w-auto shrink-0 cursor-pointer bg-gradient-to-r from-[#36A9E1] to-[#0284C7] hover:opacity-95 disabled:opacity-60 text-white px-7 py-3 rounded-full font-semibold text-sm shadow-sm transition"
+            >
+              {submitting ? "Envoi..." : "S'abonner"}
+            </button>
+          </form>
+        </div>
+      </div>
+      <div className="text-center mt-12 py-6 border-t border-sky-300/80 text-xs sm:text-sm font-medium text-slate-700">
         © 2025 ParaPlus. Tous droits réservés.
       </div>
     </footer>
