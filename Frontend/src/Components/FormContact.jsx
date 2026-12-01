@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
+import { api } from "../Api/api";
+
 export default function FormContact({ onSuccess }) {
   const [formData, setFormData] = useState({
     nom: "",
@@ -9,34 +11,56 @@ export default function FormContact({ onSuccess }) {
     message: "",
   });
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
-  const handleSubmit = (e) => {
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
     if (
       !formData.nom.trim() ||
       !formData.telephone.trim() ||
       !formData.message.trim()
     ) {
-      toast.error(
+      setError(
         "Veuillez renseigner votre nom, un téléphone ou email, ainsi que votre message."
       );
       return;
     }
+
     if (formData.email.trim()) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email.trim())) {
-        toast.error("Veuillez saisir une adresse email valide.");
+        setError("Veuillez saisir une adresse email valide.");
         return;
       }
     }
     setSending(true);
-    setTimeout(() => {
-      setSending(false);
-      toast.success(
-        "Votre message a bien été envoyé. Notre équipe vous répondra rapidement."
+    try {
+      await api.post("/contact", {
+        nom: formData.nom.trim(),
+        telephone: formData.telephone.trim(),
+        email: formData.email.trim() || null,
+        sujet: formData.sujet.trim() || "Demande d'information",
+        message: formData.message.trim(),
+      });
+
+      setError("");
+      toast(
+        "Votre message a bien été envoyé. Notre équipe vous répondra rapidement",
+        {
+          icon: <i className="fa-solid fa-arrow-right text-[#0284C7]"></i>,
+          style: {
+            border: "1px solid #bae6fd",
+            color: "#0f172a",
+            background: "#ffffff",
+          },
+        }
       );
       setFormData({
         nom: "",
@@ -46,7 +70,14 @@ export default function FormContact({ onSuccess }) {
         message: "",
       });
       if (onSuccess) onSuccess();
-    }, 600);
+    } catch (err) {
+      console.error(err);
+      setError(
+        "Impossible d'envoyer le message . Réessayez une encore une fois"
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -69,8 +100,6 @@ export default function FormContact({ onSuccess }) {
           </p>
         </div>
       </div>
-
-      {/* الاسم الكامل */}
       <div>
         <label className="block text-xs font-bold text-slate-700 mb-1.5">
           Nom complet <span className="text-[#0284C7]">*</span>
@@ -88,6 +117,7 @@ export default function FormContact({ onSuccess }) {
           />
         </div>
       </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -108,7 +138,10 @@ export default function FormContact({ onSuccess }) {
         </div>
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            Email <span className="text-[11px] font-normal text-slate-400">(optionnel)</span>
+            Email{" "}
+            <span className="text-[11px] font-normal text-slate-400">
+              (optionnel)
+            </span>
           </label>
           <div className="relative flex items-center">
             <i className="fa-regular fa-envelope text-slate-400 text-xs absolute left-3.5 pointer-events-none"></i>
@@ -125,7 +158,10 @@ export default function FormContact({ onSuccess }) {
       </div>
       <div>
         <label className="block text-xs font-bold text-slate-700 mb-1.5">
-          Sujet <span className="text-[11px] font-normal text-slate-400">(optionnel)</span>
+          Sujet{" "}
+          <span className="text-[11px] font-normal text-slate-400">
+            (optionnel)
+          </span>
         </label>
         <div className="relative flex items-center">
           <i className="fa-solid fa-tag text-slate-400 text-xs absolute left-3.5 pointer-events-none"></i>
@@ -178,6 +214,12 @@ export default function FormContact({ onSuccess }) {
         ></i>
         <span>{sending ? "Envoi en cours..." : "Envoyer le message"}</span>
       </button>
+
+      {error && (
+        <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+          {error}
+        </p>
+      )}
     </form>
   );
 }
