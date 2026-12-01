@@ -10,6 +10,7 @@ use App\Http\Controllers\PanierController;
 use App\Http\Controllers\AvisController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ContactController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,8 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/nouveau',[ProductController::class,'nouveau']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::get('/products/{productId}/avis', [AvisController::class, 'index']);
+
+Route::post('/contact', [ContactController::class, 'store']);
 
 Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 Route::middleware('auth:sanctum')->group(function () {
