@@ -15,6 +15,8 @@ import Avis from '../src/Pages/admin/Avis';
 import Products from '../src//Pages/admin/Products'
 import Commandes from '../src/Pages/admin/Commandes';
 import Contact from './Pages/Contact';
+import ConditionsVente from '../src/Pages/ConditionsVente';
+import PolitiqueConfidentialite from '../src/Pages/PolitiqueConfidentialite';
 function App() {
   return (
     <Router>
@@ -30,6 +32,8 @@ function App() {
         <Route path="/detail/:id" element={<><Navbar /><Detail /></>} />
         <Route path="/panier" element={<><Navbar /><Panier /></>} />
         <Route path="/contact" element={<><Navbar /><Contact /></>} />
+        <Route path="/conditions-vente" element={<ConditionsVente />} />
+        <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
 
 
         {/* Admin */}
