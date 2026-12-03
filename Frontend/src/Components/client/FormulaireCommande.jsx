@@ -16,12 +16,31 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
     telephone: "",
     ville: "",
     adresse: "",
-    payment_method: "cod",
+    payment_method: "cash_on_delivery",
+  });
+
+  const [cardInfo, setCardInfo] = useState({
+    titulaire: "",
+    numero: "",
+    expiration: "",
+    cvv: "",
   });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (items.length === 0) return;
+
+    if (form.payment_method === "card") {
+      if (
+        !cardInfo.titulaire.trim() ||
+        cardInfo.numero.replace(/\s/g, "").length < 16 ||
+        !cardInfo.expiration.trim() ||
+        cardInfo.cvv.trim().length < 3
+      ) {
+        toast.error("Veuillez remplir correctement les informations de la carte bancaire.");
+        return;
+      }
+    }
 
     try {
       setSubmitting(true);
@@ -36,7 +55,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           ...form,
           items: items.map((i) => ({
             product_id: i.id,
-            quantite: i.quantity,
+            quantite: i.quantity || 1,
           })),
         }),
       });
@@ -68,10 +87,8 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
         onClick={onBack}
         className="text-xs font-semibold text-[#0284C7] flex items-center gap-1.5 cursor-pointer"
       >
-        <i className="fa-solid fa-arrow-left"></i>
         Retour au panier
       </button>
-
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Nom complet
@@ -82,10 +99,23 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           value={form.nom_complet}
           onChange={(e) => setForm({ ...form, nom_complet: e.target.value })}
           placeholder="Nom complet"
-          className="w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#36A9E1]"
+          className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
         />
       </div>
 
+      <div>
+        <label className="block text-xs font-semibold text-slate-700 mb-1">
+          Email (pour la confirmation)
+        </label>
+        <input
+          type="email"
+          required
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          placeholder="exemple@email.com"
+          className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
+        />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -97,10 +127,9 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
             value={form.telephone}
             onChange={(e) => setForm({ ...form, telephone: e.target.value })}
             placeholder="06XXXXXXXX"
-            className="w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#36A9E1]"
+            className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
           />
         </div>
-
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
             Ville
@@ -111,11 +140,10 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
             value={form.ville}
             onChange={(e) => setForm({ ...form, ville: e.target.value })}
             placeholder="Ville"
-            className="w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#36A9E1]"
+            className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
           />
         </div>
       </div>
-
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Adresse
@@ -126,10 +154,9 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           value={form.adresse}
           onChange={(e) => setForm({ ...form, adresse: e.target.value })}
           placeholder="Adresse complète"
-          className="w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#36A9E1]"
+          className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
         />
       </div>
-
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Mode de paiement
@@ -137,13 +164,65 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
         <select
           value={form.payment_method}
           onChange={(e) => setForm({ ...form, payment_method: e.target.value })}
-          className="w-full px-3.5 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#36A9E1]"
+          className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
         >
-          <option value="cod">Paiement à la livraison</option>
+          <option value="cash_on_delivery">Paiement à la livraison</option>
           <option value="card">Carte bancaire</option>
         </select>
       </div>
+      {form.payment_method === "card" && (
+        <div className="p-3.5 rounded-xl bg-sky-50/90 border border-sky-200 space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-bold text-[#0284C7]">
+            <span>Informations de la carte</span>
+            <i className="fa-brands fa-cc-visa text-base text-[#1A1F71]"></i>
+          </div>
+          <input
+            type="text"
+            placeholder="Nom sur la carte"
+            value={cardInfo.titulaire}
+            onChange={(e) =>
+              setCardInfo({ ...cardInfo, titulaire: e.target.value })
+            }
+            className="w-full px-3 py-2 bg-white border border-sky-200 rounded-lg text-xs focus:outline-none focus:border-[#0284C7]"
+          />
+          <input
+            type="text"
+            maxLength={19}
+            autoComplete="cc-number"
+            placeholder="Numéro de carte (16 chiffres)"
+            value={cardInfo.numero}
+            onChange={(e) =>
+              setCardInfo({ ...cardInfo, numero: e.target.value })
+            }
+            className="w-full px-3 py-2 bg-white border border-sky-200 rounded-lg text-xs focus:outline-none focus:border-[#0284C7]"
+          />
 
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              maxLength={5}
+              autoComplete="cc-exp"
+              placeholder="MM/AA"
+              value={cardInfo.expiration}
+              onChange={(e) =>
+                setCardInfo({ ...cardInfo, expiration: e.target.value })
+              }
+              className="w-full px-3 py-2 bg-white border border-sky-200 rounded-lg text-xs focus:outline-none focus:border-[#0284C7]"
+            />
+            <input
+              type="password"
+              maxLength={4}
+              autoComplete="cc-csc"
+              placeholder="CVV"
+              value={cardInfo.cvv}
+              onChange={(e) =>
+                setCardInfo({ ...cardInfo, cvv: e.target.value })
+              }
+              className="w-full px-3 py-2 bg-white border border-sky-200 rounded-lg text-xs focus:outline-none focus:border-[#0284C7]"
+            />
+          </div>
+        </div>
+      )}
       <button
         type="submit"
         disabled={submitting}
