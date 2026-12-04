@@ -17,6 +17,7 @@ import Commandes from '../src/Pages/admin/Commandes';
 import Contact from './Pages/Contact';
 import ConditionsVente from '../src/Pages/ConditionsVente';
 import PolitiqueConfidentialite from '../src/Pages/PolitiqueConfidentialite';
+import Apropos from '../src/Pages/Apropos';
 function App() {
   return (
     <Router>
@@ -34,6 +35,7 @@ function App() {
         <Route path="/contact" element={<><Navbar /><Contact /></>} />
         <Route path="/conditions-vente" element={<ConditionsVente />} />
         <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+        <Route path="/apropos" element={<Apropos />} />
 
 
         {/* Admin */}
