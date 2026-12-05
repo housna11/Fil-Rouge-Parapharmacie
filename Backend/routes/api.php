@@ -11,6 +11,7 @@ use App\Http\Controllers\AvisController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\NewsletterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +35,7 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::get('/products/{productId}/avis', [AvisController::class, 'index']);
 
 Route::post('/contact', [ContactController::class, 'store']);
+Route::post('/newsletter', [NewsletterController::class, 'store']);
 
 Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 Route::middleware('auth:sanctum')->group(function () {
