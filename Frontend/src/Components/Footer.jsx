@@ -1,23 +1,29 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import {api} from "../Api/api"
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const handleSubscribe = (e) => {
+const handleSubscribe = async (e) => {
     e.preventDefault();
     const trimmed = email.trim();
-
     if (!trimmed || !trimmed.includes("@")) {
-      toast.error("Veuillez entrer une adresse e-mail valide.");
+      toast.error("Veuillez entrer une adresse e-mail valide");
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      toast.success("Merci pour votre inscription à la newsletter ParaPlus !");
+    try {
+      const data = await api.post("/newsletter", { email: trimmed });
+      toast.success(
+        data?.message || "Merci pour votre inscription à la newsletter ParaPlus"
+      );
       setEmail("");
-    }, 500);
+    } catch (error) {
+      toast.error(error.message || "Une erreur est survenue.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -40,7 +46,6 @@ export default function Footer() {
             besoins pour une expérience d’achat fluide et agréable.
           </p>
         </div>
-
         <div className="lg:ml-8">
           <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mb-4">
             Liens rapides
@@ -57,7 +62,7 @@ export default function Footer() {
               </a>
             </li>
             <li>
-              <a href="/#apropos" className="hover:text-[#0284C7] transition">
+              <a href="/apropos" className="hover:text-[#0284C7] transition">
                 À propos
               </a>
             </li>
@@ -75,7 +80,7 @@ export default function Footer() {
         </div>
         <div>
           <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900 mb-4">
-            Votre compte
+            Compte & Informations
           </h3>
           <ul className="space-y-2.5 text-sm font-medium text-slate-700">
             <li>
@@ -94,6 +99,22 @@ export default function Footer() {
             <li>
               <Link to="/contact" className="hover:text-[#0284C7] transition">
                 Contact
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/conditions-vente"
+                className="hover:text-[#0284C7] transition"
+              >
+                Conditions générales de vente
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/politique-confidentialite"
+                className="hover:text-[#0284C7] transition"
+              >
+                Politique de confidentialité
               </Link>
             </li>
           </ul>
@@ -177,8 +198,59 @@ export default function Footer() {
           </form>
         </div>
       </div>
-      <div className="text-center mt-12 py-6 border-t border-sky-300/80 text-xs sm:text-sm font-medium text-slate-700">
-        © 2025 ParaPlus. Tous droits réservés.
+      <div className="mt-12 py-5 border-t border-sky-300/80 px-6 sm:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm font-medium text-slate-700">
+          <p>© 2025 ParaPlus. Tous droits réservés.</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs text-slate-700 mr-1">Paiement :</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-slate-800 text-xs font-bold shadow-2xs">
+              <i className="fa-brands fa-cc-visa text-[#1A1F71] text-base"></i>
+              Carte bancaire
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-[#0284C7] text-xs font-bold shadow-2xs">
+              <i className="fa-solid fa-money-bill-wave text-xs"></i>
+              Paiement à la livraison
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] hover:bg-[#0284C7] hover:text-white shadow-2xs flex items-center justify-center transition"
+            >
+              <i className="fa-brands fa-instagram text-base"></i>
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] hover:bg-[#0284C7] hover:text-white shadow-2xs flex items-center justify-center transition"
+            >
+              <i className="fa-brands fa-facebook-f text-sm"></i>
+            </a>
+            <a
+              href="https://tiktok.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+              className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] hover:bg-[#0284C7] hover:text-white shadow-2xs flex items-center justify-center transition"
+            >
+              <i className="fa-brands fa-tiktok text-sm"></i>
+            </a>
+            <a
+              href="https://wa.me/212606460945"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="w-9 h-9 rounded-xl bg-white border border-sky-200 text-[#0284C7] hover:bg-[#0284C7] hover:text-white shadow-2xs flex items-center justify-center transition"
+            >
+              <i className="fa-brands fa-whatsapp text-base"></i>
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

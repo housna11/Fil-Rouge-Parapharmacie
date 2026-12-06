@@ -17,13 +17,21 @@ export const api = {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: JSON.stringify(data),
     });
-
-    if (!response.ok) throw new Error("Erreur API");
-    return response.json();
+    
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const errorMessage =
+        result?.errors?.email?.[0] ||
+        result?.message ||
+        "Erreur API";
+      throw new Error(errorMessage);
+    }
+    return result;
   },
 
   patch: async (endpoint, data, token) => {
