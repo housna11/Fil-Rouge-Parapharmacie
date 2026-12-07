@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -12,9 +14,11 @@ class UserController extends Controller
      */
     public function index()
     {
-        $this->authorize('viewAny', User::class);
+        $users = User::latest()->get();
 
-        return User::all();
+        return response()->json([
+            'data' => $users,
+        ]);
     }
 
     /**
@@ -22,7 +26,24 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        
+        $validated = $request->validate([
+            'nom'      => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'role'     => ['nullable', Rule::in(['client', 'admin'])],
+        ]);
+
+        $user = User::create([
+            'nom'      => trim($validated['nom']),
+            'email'    => strtolower(trim($validated['email'])),
+            'password' => Hash::make($validated['password']),
+            'role'     => $validated['role'] ?? 'client',
+        ]);
+
+        return response()->json([
+            'message' => 'Utilisateur créé avec succès.',
+            'user'    => $user,
+        ], 201);
     }
 
     /**
@@ -30,7 +51,11 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        //
+       $user = User::findOrFail($id);
+
+        return response()->json([
+            'data' => $user,
+        ]);
     }
 
     /**
@@ -38,7 +63,17 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $user = User::findOrFail($id);
+        $validated = $request->validate([
+            'nom'  => ['sometimes', 'string', 'max:255'],
+            'role' => ['sometimes', Rule::in(['client', 'admin'])],
+        ]);
+
+        $user->update($validated);
+        return response()->json([
+            'message' => 'Utilisateur mis à jour avec succès.',
+            'user'    => $user,
+        ]);
     }
 
     /**
@@ -47,7 +82,6 @@ class UserController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-        $this->authorize('delete', $user);
         $user->delete();
         return response()->json(['message' => 'Client supprimé avec succès']);
     }
