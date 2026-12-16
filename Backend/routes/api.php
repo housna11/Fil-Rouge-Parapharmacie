@@ -33,6 +33,7 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/nouveau',[ProductController::class,'nouveau']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::get('/products/{productId}/avis', [AvisController::class, 'index']);
+Route::post('/auth/google', [AuthController::class, 'googleLogin']);
 
 Route::post('/contact', [ContactController::class, 'store']);
 Route::post('/newsletter', [NewsletterController::class, 'store']);
