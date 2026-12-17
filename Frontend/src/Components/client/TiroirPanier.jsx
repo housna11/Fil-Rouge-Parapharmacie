@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import useCartStore from "../../Store/Store";
 import useAuthStore from "../../Store/authStore";
@@ -8,10 +8,13 @@ import ListeArticlesPanier from "../client/ListeArticlesPanier";
 import FormulaireCommande from "../client/FormulaireCommande";
 import ResumeTiroirPanier from "../client/ResumeTiroirPanier";
 import ModalPanierCentre from "../client/ModalPanierCentre";
+
 export default function TiroirPanier() {
+  const location = useLocation();
   const navigate = useNavigate();
   const items = useCartStore((state) => state.items);
   const isOpen = useCartStore((state) => state.isOpen);
+  const openCart = useCartStore((state) => state.openCart);
   const closeCart = useCartStore((state) => state.closeCart);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -19,14 +22,31 @@ export default function TiroirPanier() {
   const token = useAuthStore((state) => state.token) || user?.token;
   const [showCheckout, setShowCheckout] = useState(false);
   const [showCenterModal, setShowCenterModal] = useState(false);
+  useEffect(() => {
+    if (location.state?.openCheckout && (user || token) && items.length > 0) {
+      openCart();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowCheckout(true);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [
+    location.state,
+    user,
+    token,
+    items.length,
+    openCart,
+    navigate,
+    location.pathname,
+  ]);
   if (!isOpen) return null;
 
   const sousTotal = items.reduce(
     (sum, item) => sum + Number(item.prix) * Number(item.quantity),
     0
   );
+  
   const isFreeShipping = sousTotal >= 500;
-  const fraisLivraison = isFreeShipping ? 0 : 35;
+  const fraisLivraison = 0;
   const handleContinuerAchats = () => {
   setShowCenterModal(false);
   setShowCheckout(false);
@@ -44,12 +64,17 @@ export default function TiroirPanier() {
     setShowCheckout(false);
     setShowCenterModal(true);
   };
-  const handleCheckoutClick = () => {
+ const handleCheckoutClick = () => {
     setShowCenterModal(false);
     if (!user && !token) {
       toast.error("Vous devez être connecté pour commander !");
       handleClose();
-      navigate("/connexion");
+      navigate("/connexion", {
+        state: {
+          from: location.pathname,
+          openCheckout: true,
+        },
+      });
       return;
     }
     if (items.length === 0) {

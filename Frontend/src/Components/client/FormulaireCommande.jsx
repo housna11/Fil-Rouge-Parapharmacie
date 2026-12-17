@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useCartStore from "../../Store/Store";
 import useAuthStore from "../../Store/authStore";
+import {api} from "../../Api/api"
 
 export default function FormulaireCommande({ onBack, onSuccess }) {
   const items = useCartStore((state) => state.items);
@@ -18,7 +19,6 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
     adresse: "",
     payment_method: "cash_on_delivery",
   });
-
   const [cardInfo, setCardInfo] = useState({
     titulaire: "",
     numero: "",
@@ -26,9 +26,19 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
     cvv: "",
   });
 
+  useEffect(() => {
+    if (user) {
+      setForm((prev) => ({
+        ...prev,
+        nom_complet: prev.nom_complet || user.nom || "",
+        email: prev.email || user.email || "",
+      }));
+    }
+  }, [user]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (items.length === 0) return;
+    if (items.length === 0 || submitting) return;
 
     if (form.payment_method === "card") {
       if (
@@ -37,32 +47,29 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
         !cardInfo.expiration.trim() ||
         cardInfo.cvv.trim().length < 3
       ) {
-        toast.error("Veuillez remplir correctement les informations de la carte bancaire.");
+        toast.error(
+          "Veuillez remplir correctement les informations de la carte bancaire."
+        );
         return;
       }
     }
 
     try {
       setSubmitting(true);
-      const res = await fetch("http://127.0.0.1:8000/api/commandes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          ...form,
-          items: items.map((i) => ({
-            product_id: i.id,
-            quantite: i.quantity || 1,
-          })),
-        }),
-      });
 
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.message || "Erreur lors de la commande");
+      const response = await api.post("/commandes", {
+        ...form,
+        items: items.map((i) => ({
+          product_id: i.id,
+          quantite: i.quantity || 1,
+        })),
+      },token
+    );
+
+      const data = response?.data ?? response;
+
+      if (data?.success === false || data?.error) {
+        throw new Error(data?.message || data?.error || "Erreur lors de la commande");
       }
 
       toast.success("Commande passée avec succès !");
@@ -70,7 +77,12 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
       onSuccess();
     } catch (err) {
       console.error(err);
-      toast.error(err.message || "Erreur lors de la validation");
+      const message =
+        err?.response?.data?.message ||
+        err?.data?.message ||
+        err?.message ||
+        "Erreur lors de la validation";
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -89,6 +101,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
       >
         Retour au panier
       </button>
+
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Nom complet
@@ -116,6 +129,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
         />
       </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -144,6 +158,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           />
         </div>
       </div>
+
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Adresse
@@ -157,6 +172,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           className="w-full px-3.5 py-2 bg-sky-50/60 border border-sky-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-[#0284C7]"
         />
       </div>
+
       <div>
         <label className="block text-xs font-semibold text-slate-700 mb-1">
           Mode de paiement
@@ -170,6 +186,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           <option value="card">Carte bancaire</option>
         </select>
       </div>
+
       {form.payment_method === "card" && (
         <div className="p-3.5 rounded-xl bg-sky-50/90 border border-sky-200 space-y-2.5">
           <div className="flex items-center justify-between text-xs font-bold text-[#0284C7]">
@@ -196,7 +213,6 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
             }
             className="w-full px-3 py-2 bg-white border border-sky-200 rounded-lg text-xs focus:outline-none focus:border-[#0284C7]"
           />
-
           <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
@@ -223,6 +239,7 @@ export default function FormulaireCommande({ onBack, onSuccess }) {
           </div>
         </div>
       )}
+
       <button
         type="submit"
         disabled={submitting}
