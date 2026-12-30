@@ -36,10 +36,7 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
 {
-    $this->authorize('create', Product::class);
-
     $data = $request->validated();
-
     if ($request->hasFile('image')) {
             $filePath = $request->file('image')->getRealPath();
             $uploadedImage = Cloudinary::upload($filePath)->getSecurePath();
@@ -48,7 +45,7 @@ class ProductController extends Controller
 
     $product = Product::create($data);
 
-    return response()->json($product, 201); // JSON صالح للـ React
+    return response()->json($product, 201);
 }
 
 
@@ -65,13 +62,15 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product)
     {
-        $this->authorize('update', $product);
+        $data = $request->validated();
 
-       $data = $request->validated();
-
+        if ($request->hasFile('image')) {
+            $filePath = $request->file('image')->getRealPath();
+            $uploadedImage = Cloudinary::upload($filePath)->getSecurePath();
+            $data['image'] = $uploadedImage;
+        }
         $product->update($data);
-
-        return $product;
+        return response()->json($product);
     }
 
     /**
@@ -79,8 +78,6 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
-       $this->authorize('delete', $product);
-
         $product->delete();
 
         return response()->json(['message' => 'Supprime']);
