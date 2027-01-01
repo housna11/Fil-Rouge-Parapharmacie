@@ -19,7 +19,7 @@ class ConfirmationCommandeMail extends Mailable
 
     public function build()
     {
-        return $this->subject('Confirmation de votre commande #' . $this->commande->id . ' - ParaPlus')
-            ->view('emails.confirmation');
+        return $this->subject('Votre commande sur ParaPlus a été reçue')
+            ->view('email.confirmation');
     }
 }
