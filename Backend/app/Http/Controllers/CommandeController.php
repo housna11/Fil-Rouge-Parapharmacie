@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Mail\ConfirmationCommandeMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,8 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Events\NewCommandeEvent;
+use App\Notifications\NewCommandeNotification;
+use Illuminate\Support\Facades\Notification;
 
 class CommandeController extends Controller
 {
@@ -133,6 +136,16 @@ class CommandeController extends Controller
             event(new NewCommandeEvent($commande));
             } catch (\Throwable $e) {
                 Log::error('Erreur broadcast commande #' . $commande->id . ': ' . $e->getMessage());
+            }
+
+            $commande->loadMissing('user:id,nom,email');
+            $admins = User::where('role', 'admin')->get();
+            if ($admins->isNotEmpty()) {
+            try {
+                Notification::send($admins, new NewCommandeNotification($commande));
+            } catch (\Throwable $e) {
+                Log::error('Erreur notification commande #' . $commande->id . ': ' . $e->getMessage());
+            }
             }
 
            $destinataire = $validated['email'] ?? $commande->email ?? $commande->user?->email;
