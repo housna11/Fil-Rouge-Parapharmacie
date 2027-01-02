@@ -10,6 +10,7 @@ use App\Models\Panier;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Events\NewCommandeEvent;
 
 class CommandeController extends Controller
 {
@@ -127,6 +128,12 @@ class CommandeController extends Controller
             }
 
             $commande->load(['user', 'products']);
+
+            try {
+            event(new NewCommandeEvent($commande));
+            } catch (\Throwable $e) {
+                Log::error('Erreur broadcast commande #' . $commande->id . ': ' . $e->getMessage());
+            }
 
            $destinataire = $validated['email'] ?? $commande->email ?? $commande->user?->email;
 
