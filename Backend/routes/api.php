@@ -12,6 +12,7 @@ use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -86,5 +87,9 @@ Route::middleware(['auth:sanctum','admin'])->group(function () {
     //Commandes
     Route::get('/commandes', [CommandeController::class, 'index']);
     Route::delete('/admin/commandes/{commande}', [CommandeController::class, 'destroy']);
-
+});
+Route::middleware(['auth:sanctum','admin'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 });
